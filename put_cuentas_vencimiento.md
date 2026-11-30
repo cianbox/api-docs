@@ -130,7 +130,7 @@ La API puede usarse junto con el módulo Abonos y con la edición manual de venc
 
 Cuando corresponde ejecutar la actualización automática al registrar un cobro, ésta conserva su cálculo habitual, pero **no acorta vencimientos**: si la fecha calculada es posterior a ambas fechas guardadas, actualiza ambas; si coincide con una y supera a la otra, completa sólo la atrasada. Si cualquiera de las dos ya es posterior a la calculada, conserva ambas. Por lo tanto, un cobro puede extender una fecha establecida previamente por API. Una operación API pendiente impide que el cobro interfiera con su recuperación.
 
-Un usuario rooter puede desactivar ese automatismo mediante **ROOT 19030 — Actualizar vencimientos de licencias al registrar cobros**, en la configuración de la cuenta emisora del reseller. Su valor predeterminado es **Sí**. Elegir **No** conserva el registro de los cobros y permite seguir actualizando fechas por API o manualmente. La opción controla el automatismo existente y no agrega actualización de vencimientos a otros circuitos.
+Un administrador de la cuenta reseller puede activar o desactivar ese automatismo mediante **03020 — Actualizar vencimientos de licencias al registrar cobros**, en **Configuración → Sistema → Caja**. Su valor predeterminado es **Sí** y los cambios quedan registrados en la auditoría. Elegir **No** conserva el registro de los cobros y permite seguir actualizando fechas por API o manualmente. La opción controla el automatismo de los nuevos cobros: no modifica fechas ya guardadas ni agrega actualización de vencimientos a otros circuitos.
 
 Si falla la actualización automática del vencimiento al guardar un cobro, el cobro se conserva y se informa una advertencia; no debe registrarse otro recibo para repetir el pago.
 

@@ -20,11 +20,6 @@ Bienvenido a la documentación de la API de Cianbox.
 
 - [Obtener cotizaciones](get_cotizaciones_lista.md)
 
-### Cuentas
-
-- [Consultar el vencimiento de una cuenta](get_cuentas_vencimiento.md)
-- [Actualizar el vencimiento de una cuenta](put_cuentas_vencimiento.md)
-
 ### Productos
 
 - [Obtener productos](get_productos_lista.md)

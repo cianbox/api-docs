@@ -14,8 +14,8 @@ Consulta la fecha de vencimiento de la licencia de una cuenta administrada por u
 
 - Utilizar un `access_token` válido de la cuenta del reseller, obtenido mediante [Obtener credenciales](post_auth_credentials.md) o [Renovar credenciales](post_auth_refresh.md). Se aplican los requisitos habituales de acceso de API v2.
 - La aplicación y el usuario deben estar vigentes y habilitados para acceder.
-- Un usuario **rooter** debe habilitar el permiso **Actualización de vencimientos de cuentas** en **Configuración → Integraciones → detalle de la integración API**. En **Scopes efectivos** se identifica como **Administrar vencimientos de cuentas** (`cuentas.vencimiento.gestionar`). El bloque para administrar este permiso sólo está disponible en cuentas reseller.
-- El permiso corresponde a la aplicación y permite tanto consultar como actualizar vencimientos. No requiere API Premium; crear una aplicación, obtener un token o activar Premium no lo concede automáticamente. No está disponible para integraciones B2B ni de sólo lectura.
+- La aplicación debe contar con el permiso de actualización de vencimientos de cuentas, otorgado por **Cianbox**.
+- Este permiso permite consultar el vencimiento y mantener, extender o acortar su fecha. No requiere API Premium; crear una aplicación, obtener un token o activar Premium no lo concede automáticamente. No está disponible para integraciones B2B ni de sólo lectura.
 - La cuenta destinataria debe pertenecer al reseller y estar disponible para esta operación. Las cuentas eliminadas, dadas de baja o con otras restricciones administrativas son rechazadas. Tener la licencia vencida no impide por sí solo actualizarla.
 
 Las solicitudes deben usar **HTTPS**. El token permite operar con los permisos de la aplicación: debe mantenerse protegido.

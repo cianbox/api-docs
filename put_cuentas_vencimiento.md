@@ -14,7 +14,7 @@ Es una operación independiente: **no requiere una factura, un cobro ni un abono
 
 ### Requisitos de acceso
 
-Utiliza HTTPS, autenticación de API v2 normal y el permiso de aplicación `cuentas.vencimiento.gestionar`, habilitado por un usuario rooter. **No requiere API Premium.** La aplicación sólo puede operar sobre cuentas propias del reseller que no tengan restricciones administrativas. Consultar los [requisitos de acceso completos](get_cuentas_vencimiento.md#requisitos-de-acceso).
+Utiliza HTTPS y autenticación de API v2 normal. El permiso para consultar y actualizar vencimientos de cuentas debe ser otorgado por **Cianbox**. **No requiere API Premium.** La aplicación sólo puede operar sobre cuentas propias del reseller que no tengan restricciones administrativas. Consultar los [requisitos de acceso completos](get_cuentas_vencimiento.md#requisitos-de-acceso).
 
 ### Parámetros vía URL
 

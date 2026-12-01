@@ -23,12 +23,65 @@ o
 |anulado      |NO        |Filtrar por las ventas anuladas / no anuladas |
 |limit        |NO        |Límite de ítems por petición                  |
 |page         |NO        |Página solicitada|
-|fields       |NO        |Cualquiera de los listados en **available_fields** separados por comas, valor predeterminado: todos los campos. ej. &fields=id,updated,razon |
+|fields       |NO        |Campos de **available_fields** separados por comas. Si se omite, se devuelven los campos habituales de la venta; `remitos` requiere selección explícita. Ej.: `fields=id,remitos`. |
 |order        |NO        |Ordena el listado, acepta los valores: create-date-asc, create-date-desc, id-asc, id-desc |
+
+### Numeración de remitos asociados
+
+Solicitar `fields=id,remitos` para obtener el punto de venta y número de los
+remitos asociados a cada venta. El campo está disponible tanto en `/ventas`
+como en `/ventas/lista` y sólo se incluye cuando se pide expresamente en `fields`.
+Si se omite `fields`, la selección de campos por defecto se conserva.
+
+Cada elemento de `remitos` contiene únicamente:
+
+| Propiedad | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | Entero | Identificador interno del remito |
+| `punto_venta` | Texto o `null` | Código del punto de venta, con ceros a la izquierda y un mínimo de 4 dígitos; no es el ID del talonario |
+| `numero` | Texto o `null` | Número del remito, con ceros a la izquierda y un mínimo de 8 dígitos |
+
+Los valores de mayor longitud se conservan sin truncar. Los datos de numeración
+nulos o vacíos se devuelven como `null`; no se excluye el remito por carecer de
+numeración. Una venta sin remitos asociados devuelve `"remitos": []`.
+
+La colección contiene los mismos IDs, sin duplicados y en el mismo orden que
+`ids_remitos`: sólo relaciones vigentes, sin filtros adicionales por anulación
+o baja del remito y sin recuperar relaciones históricas. Si una anulación o baja
+desactiva la relación, ese remito deja de aparecer en ambos campos.
+`ids_remitos` conserva su estructura de array de enteros y su comportamiento.
+
+```bash
+curl -X GET \
+  'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-...&fields=id,ids_remitos,remitos'
+```
+
+Respuesta parcial con varios remitos, numeración incompleta y una venta sin remitos:
+
+```json
+{
+    "status": "ok",
+    "body": [
+        {
+            "id": 1001,
+            "ids_remitos": [301, 302],
+            "remitos": [
+                {"id": 301, "punto_venta": "0003", "numero": "00000456"},
+                {"id": 302, "punto_venta": "0003", "numero": null}
+            ]
+        },
+        {
+            "id": 1002,
+            "ids_remitos": [],
+            "remitos": []
+        }
+    ]
+}
+```
 
 ### Ejemplo:
 ```bash
-curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-TcIHdWOvdpIMNsXG...
+curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-...'
 ```
 ### Respuesta:
 
@@ -75,7 +128,10 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-TcIH
         "numero_documento_venta",
         "url",
         "sucursal",
-        "vigente"
+        "vigente",
+        "ids_pedidos",
+        "ids_remitos",
+        "remitos"
     ],
     "body": [
         {
@@ -127,7 +183,9 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-TcIH
             "numero_documento_venta": "99999999",
             "url": ["https://cianbox.org/bCswbVFP....RDJpYTc/res/f.php"],
             "sucursal": "Casa centrar",
-            "vigente": "1"
+            "vigente": "1",
+            "ids_pedidos": [],
+            "ids_remitos": []
         }
     ]
 }

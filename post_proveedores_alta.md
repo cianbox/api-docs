@@ -93,13 +93,16 @@ Crea un nuevo proveedor reutilizando el circuito real de `modules/pv_proveedores
             "id_entidad": 1,
             "numero_sucursal": "001",
             "numero_cuenta": "123456",
-            "cbu": "0000000000000000000000"
+            "cbu": "0000000000000000000000",
+            "alias_cbu": "proveedor.demo"
         }
     ]
 }
 ```
 
 `id_entidad` debe existir y estar vigente en la lista de entidades bancarias de la cuenta. Todos los IDs de referencia informados se validan antes de crear el proveedor.
+
+Cada cuenta con `id_entidad` requiere un `alias_cbu`, un `cbu` o `numero_sucursal` y `numero_cuenta` juntos. Los campos no utilizados pueden omitirse. Si se informa `cbu`, debe contener exactamente 22 dígitos con ambos dígitos verificadores correctos. Si se informa `alias_cbu`, debe tener entre 6 y 20 caracteres y sólo admite letras sin acentos ni ñ, números, punto y guion. Se rechaza el alta antes de guardar el proveedor si alguna cuenta no cumple estas condiciones. Las cuentas sin `id_entidad` se ignoran.
 
 ### Ejemplo:
 

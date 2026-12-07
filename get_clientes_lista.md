@@ -60,7 +60,9 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
         "listas_precio",
         "observaciones",
         "id_categoria",      
-        "usuarios"
+        "usuarios",
+        "contactos",
+        "domicilios_entrega"
     ],
     "page": 1,
     "total_pages": 1,
@@ -85,7 +87,27 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
             "descuento": 0,
             "listas_precio": [0,2,3,4],
             "observaciones": "Abono hasta octubre 2018 $2805",
-            "id_categoria": "1"
+            "id_categoria": "1",
+            "contactos": [
+                {
+                    "id": 31,
+                    "nombre": "María Gómez",
+                    "telefono1": "3546111111",
+                    "telefono2": "",
+                    "email": "compras@mail.com.ar"
+                }
+            ],
+            "domicilios_entrega": [
+                {
+                    "id": 54,
+                    "domicilio": "Belgrano 450",
+                    "id_localidad": 1234,
+                    "localidad": "Villa General Belgrano",
+                    "provincia": "Córdoba",
+                    "id_empresa_transporte": 3,
+                    "empresa_transporte": "Expreso Serrano"
+                }
+            ]
         }
     ]
 }
@@ -94,3 +116,19 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
 ### Aclaraciones:
 
 El valor 0 en el parámetro id_categoría indica inexistencia de relación
+
+`contactos` es siempre un array de objetos `{id, nombre, telefono1, telefono2, email}`
+con los contactos vigentes del cliente, ordenado por `id`, y vacío (`[]`) si no
+tiene contactos.
+
+`domicilios_entrega` es siempre un array con los domicilios de entrega vigentes del
+cliente, ordenado por `id`, y vacío (`[]`) si no tiene. No incluye el domicilio
+fiscal, que ya viene en `domicilio`, `localidad` y `provincia`. El `id` es el que
+recibe `entrega.id_domicilio_entrega` en `POST /api/v2/ventas/alta`.
+`id_empresa_transporte` es `0` y `empresa_transporte` vacío si el domicilio no tiene
+transporte asignado.
+
+Agregar, modificar o dar de baja un contacto o un domicilio de entrega actualiza el
+campo `updated` del cliente, así que el cambio aparece al consultar con
+`updated_since`. Para no traer estos arrays, pedir los campos necesarios con
+`fields`.

@@ -61,6 +61,12 @@ Los eventos a los cuales podés suscribir tus URLs son:
 |compras         |https://cianbox.org/micuenta/api/v2/compras              |
 |proveedores     |https://cianbox.org/micuenta/api/v2/proveedores          |
 
+#### Cambios de estado de un pedido
+
+El evento `pedidos` puede generarse al cambiar el estado en la interfaz de Cianbox o con `PUT /pedidos/editar-estado`. Para el PUT, enviá el ID del pedido en el parámetro `id` y el nuevo `id_estado` en el cuerpo JSON. Repetir el estado actual mediante PUT no genera un aviso nuevo.
+
+El aviso identifica el pedido. Por ejemplo, si recibís `"event": "pedidos"` e `"id": ["318"]`, consultá `GET /pedidos?id=318&fields=id,estado,id_estado` para obtener el estado vigente. [Ver parámetros del listado de pedidos](get_pedidos_lista.md).
+
 #### Código de ejemplo
 
 ```php

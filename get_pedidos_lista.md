@@ -20,9 +20,20 @@ o
 |id           |NO        |id del/los pedidos ej. 1566 o 143,188,19      |
 |page         |NO        |Página solicitada                             |
 |limit        |NO        |Límite de ítems por petición                  |
-|fields       |NO        |Cualquiera de los listados en **available_fields** separados por comas, valor predeterminado: todos los campos. ej. &fields=id,updated,numero|
+|fields       |NO        |Campos de **available_fields**, separados por comas. Si se omite, se devuelven los campos habituales del listado. Ej. `&fields=id,updated,numero`|
 |order        |NO        |Ordena el listado, acepta los valores: create-date-asc, create-date-desc, modified-date-asc, modified-date-desc, id-asc, id-desc|
 
+#### Identificador del estado
+
+`id_estado` se devuelve como entero cuando se incluye en `fields`. El valor `0` indica que el pedido no tiene un estado configurado. El campo `estado` conserva el texto y sigue incluido en la respuesta predeterminada.
+
+Por ejemplo, con `GET /pedidos?id=318&fields=id,estado,id_estado`, el cuerpo de la respuesta incluye una fila como esta.
+
+```json
+{"id": 318, "estado": "Despachado", "id_estado": 2}
+```
+
+Usá `id_estado` para vincular estados entre sistemas. El ID sigue siendo el mismo si se cambia el nombre del estado en Cianbox.
 
 ### Ejemplo:
 ```bash
@@ -58,6 +69,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/pedidos?access_token=CBX_AT-TcI
         "facturado",
         "cobrado",
         "estado",
+        "id_estado",
         "entregado",
         "zona_cliente",
         "detalles",

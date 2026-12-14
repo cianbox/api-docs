@@ -23,6 +23,7 @@ Bienvenido a la documentación de la API de Cianbox.
 ### Productos
 
 - [Obtener productos](get_productos_lista.md)
+- [Editar la ubicación de un producto o variante](put_productos_ubicacion_editar.md)
 - [Obtener marcas](get_marcas_lista.md)
 - [Obtener categorías](get_categorias_lista.md)
 - [Obtener listas de precio](get_listas_precio_lista.md)

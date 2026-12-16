@@ -2,24 +2,26 @@
 
 `PUT https://cianbox.org/{cuenta}/api/v2/productos/ubicacion/editar?access_token={token}`
 
-Actualiza el campo **Ubicación** y la fecha de modificación del ID indicado. Si enviás el ID de un producto padre, la edición se aplica solo al padre. Para editar una variante, enviá el ID propio de la variante.
+Actualiza el campo **Ubicación** y la fecha de modificación del ID indicado. Si enviás el ID de un producto padre, la edición se aplica solo al padre. Para editar una variante, enviá el ID propio de la variante; se conservan las ubicaciones del padre y de las demás variantes.
+
+La operación no modifica códigos, precios, stock ni vínculos del producto con integraciones.
 
 ## Autenticación
 
-Enviá un `access_token` válido de una integración API v2. El producto o la variante debe tener un vínculo vigente con esa integración por su propio ID. Los tokens de B2B quedan excluidos de esta operación.
+Enviá un `access_token` válido de una integración API v2. El producto o la variante debe tener un vínculo vigente con esa integración por su propio ID. La asociación del producto padre no alcanza para editar una variante. Los tokens de B2B quedan excluidos de esta operación; una credencial emitida para una integración API v2 se acepta aunque el nombre visible de la aplicación empiece por B2B.
 
 Las integraciones API Premium requieren el permiso `productos.ubicacion.editar`, que incluye `productos.consultar`. Las integraciones estándar pueden usar el endpoint según las condiciones de acceso de API v2.
 
 ## Solicitud
 
-Enviá un objeto JSON con estos dos campos y el encabezado `Content-Type: application/json`.
+Enviá un objeto JSON con estos dos campos y el encabezado `Content-Type: application/json`. Los datos se leen solo del cuerpo: no se toman de los parámetros de la URL.
 
 | Campo | Requerido | Formato |
 | --- | --- | --- |
 | `id` | Sí | ID de Cianbox del producto o variante. Entero de 1 a 2147483647. También se acepta una cadena decimal, por ejemplo `"123"`, sin espacios ni ceros iniciales. |
-| `ubicacion` | Sí | Cadena de texto de una sola línea. Enviá `""` para vaciar la ubicación. |
+| `ubicacion` | Sí | Cadena de texto de una sola línea. Enviá `""` para vaciar la ubicación; omitir el campo es un error. No se admiten `null`, números, booleanos, arrays ni objetos. |
 
-El texto admite hasta 65.535 bytes en UTF-8 y debe poder representarse en ISO-8859-1. Se aceptan tildes, ñ y comillas. Se rechazan emojis y caracteres de control, incluidos tabuladores y saltos de línea.
+El texto admite hasta 65.535 bytes en UTF-8 y debe poder representarse en ISO-8859-1. El texto se guarda tal como se envía, con sus espacios, comillas y barras. Se aceptan tildes, ñ y comillas. Se rechazan emojis y caracteres de control, incluidos tabuladores y saltos de línea.
 
 ### Ejemplo de actualización
 
@@ -39,7 +41,7 @@ curl -X PUT \
   'https://cianbox.org/micuenta/api/v2/productos/ubicacion/editar?access_token=TOKEN'
 ```
 
-También se admite `POST` con el encabezado `X-HTTP-Method: PUT`. Un `GET` a la ruta de edición devuelve el ejemplo de solicitud en `request_example`.
+También se admite `POST` con el encabezado `X-HTTP-Method: PUT`. Un `GET` a la ruta de edición devuelve el ejemplo de solicitud en `request_example`, sin modificar datos.
 
 ## Respuesta exitosa
 
@@ -68,10 +70,14 @@ También se admite `POST` con el encabezado `X-HTTP-Method: PUT`. Un `GET` a la 
 | `notification_status` | Significado |
 | --- | --- |
 | `not_required` | No había avisos que enviar. |
-| `submitted` | El despachador aceptó el aviso para los webhooks configurados. |
+| `submitted` | El despachador aceptó el aviso para los webhooks configurados. No confirma que el receptor externo lo haya procesado. |
 | `unconfirmed` | El despacho del aviso quedó sin confirmar. |
 
-Los estados de auditoría y notificación informan el resultado de esas operaciones después de guardar la ubicación. Para comprobar el valor persistido, consultá el producto por su ID.
+Los estados de auditoría y notificación informan el resultado de esas operaciones después de guardar la ubicación. Si alguna queda en `unconfirmed`, la ubicación igual queda guardada y la respuesta mantiene `body.status: "ok"`. Podés reintentar la misma solicitud: el reintento no duplica cambios comerciales, aunque puede repetir el aviso a los webhooks. Para comprobar el valor persistido, consultá el producto por su ID.
+
+La edición se registra en la Auditoría de la cuenta con el usuario del token, marcada como originada en la API. En Cianbox puede consultarse en **Auditoría → Informes → Informe de Auditoría**, filtrando por fecha, usuario y módulo **Productos**.
+
+La operación envía el aviso del producto a los webhooks configurados, pero no programa sincronizaciones de precios ni de stock hacia otros canales de venta.
 
 ## Consultar el valor guardado
 
@@ -83,7 +89,7 @@ Para confirmar una edición puntual, consultá el ID sin `updated_since`. En sin
 
 ## Errores
 
-Para verificar el resultado de la edición, consultá `body.status` y, si indica `error`, leé `body.code` y `body.description`. Los rechazos de autenticación o autorización se informan como `status: "error"` y `message` en el nivel superior de la respuesta.
+Para verificar el resultado de la edición, consultá `body.status` y, si indica `error`, leé `body.code` y `body.description`. Los rechazos de autenticación o autorización, y un cuerpo con el literal `false`, se informan como `status: "error"` y `message` en el nivel superior de la respuesta. Los errores de validación y autorización no modifican el producto.
 
 ```json
 {

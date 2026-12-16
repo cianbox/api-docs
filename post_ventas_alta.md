@@ -130,7 +130,19 @@ Se usa con `forma_pago = "contado_mixto"`.
 ### Reglas importantes:
 
 - `id_punto_venta` es obligatorio y siempre se numera automáticamente.
-- La factura electrónica se genera siempre en forma diferida.
+- Para emitir una nota de crédito, `tipo_nc` es obligatorio: `1` (devolución), `2` (descuento) o `3` (merma).
+  Puede enviarse como número entero o string; también se aceptan `"devolucion"`, `"descuento"` y `"merma"`. Las
+  ventas normales no requieren este campo.
+- `neto_uni` es el precio unitario sin IVA ni tributos por producto (el `neto` de `productos/lista`), con o sin
+  precio único. Con precio único el sistema arma el precio final (neto + IVA + tributos) y lo respeta también en
+  talonarios no fiscales; sin precio único, en talonarios no fiscales el renglón no lleva IVA ni tributos.
+- Los tributos por producto (impuestos internos) se calculan automáticamente en talonarios fiscales y se suman al
+  total. En talonarios no fiscales no se discriminan.
+  Si se calculan, una percepción manual de impuestos internos (`id_impuesto = 10`) en `percepciones[]` se ignora
+  para no duplicarlos.
+- La factura electrónica se genera siempre en forma diferida. Al registrar una factura electrónica, la API la encola
+  automáticamente para pedir el CAE. La respuesta exitosa confirma el registro y el encolado, o la existencia de un
+  pedido de CAE o de un CAE previo.
 - Las percepciones automáticas no se resuelven dentro del alta. Deben obtenerse antes con `POST /api/v2/ventas/percepciones/preview`.
 - `percepciones[]` es opcional y puede incluir percepciones manuales o las obtenidas desde el preview.
 - `entrega.id_pv_remito = 0` (o el campo omitido) significa remito interno. Si la venta tiene ítems que mueven stock, el sistema genera igualmente el remito con `id_punto_venta = 0`.
@@ -145,6 +157,14 @@ Se usa con `forma_pago = "contado_mixto"`.
 - `cobro.valores[]` requiere `id_entidad`, `numero_cheque`, `fecha_cheque`, `fecha_vencimiento` y `monto`. Los demás campos del cheque/valor son opcionales.
 - `forma_pago = "tarjeta_credito"` y `forma_pago = "tarjeta_debito"` persisten el dato de la tarjeta en la venta, no generan recibo.
 - `forma_pago = "financiacion_propia"` genera la estructura de cuotas en cuenta corriente según el bloque `financiacion`.
+
+### Errores fiscales del alta:
+
+- Si `body.code` es `sale_fiscal_tax_config_unavailable`, el alta se interrumpió antes de guardar la venta. Podés reenviarla cuando se restablezca la consulta de tributos.
+- Si `body.code` es `sale_fiscal_data_incomplete`, la venta quedó registrada con datos fiscales incompletos. Usá `body.id_venta` para revisarla: no se podrá pedir su CAE hasta que se regularicen sus datos fiscales.
+- Si `body.code` es `sale_fiscal_queue_unconfirmed`, la venta quedó registrada pero no se pudo confirmar su encolado para pedir el CAE. Usá `body.id_venta` para verificar o pedir el CAE desde Ventas. Si el cobro de contado mixto ya se registró, `body.id_recibo` identifica ese recibo.
+
+Si la respuesta incluye `body.id_venta`, reenviar el alta puede crear otra venta.
 
 ### Casos de uso
 
@@ -434,8 +454,8 @@ curl -X POST -H "Content-Type: application/json" \
 ```json
 {
     "status": "ok",
-    "scheme": "http",
-    "host": "cianbox.test",
+    "scheme": "https",
+    "host": "cianbox.org",
     "account": "micuenta",
     "module": "pv_ventas",
     "method": "POST",
@@ -459,4 +479,18 @@ curl -X POST -H "Content-Type: application/json" \
 
 - El alta de venta dispara el evento `ventas`.
 - Las modificaciones principales de ventas y remitos vinculados también disparan el evento `ventas`.
+- La eliminación lógica y la anulación exitosa de una venta disparan el mismo evento `ventas`, con el ID de la venta afectada.
 - El alta del webhook se realiza desde el módulo de notificaciones de API usando `evento = ["ventas"]`.
+- También se reciben estos avisos con una suscripción `evento = "all"`.
+- El receptor debe consultar la venta por API para conocer el estado posterior (`vigente = 0` para eliminación lógica o `anulado = 1` para anulación) y procesar el aviso de forma idempotente. La operación que origina el aviso no cambia el nombre del evento ni el formato del payload.
+
+El payload conserva el formato vigente:
+
+```json
+{
+    "event": "ventas",
+    "created": "2026-09-29 12:00:00",
+    "id": ["123"],
+    "endpoint": "ventas"
+}
+```

@@ -44,6 +44,9 @@ Bienvenido a la documentación de la API de Cianbox.
 - [Obtener categorías de clientes](get_categorias_cliente_lista.md)
 - [Cargar una categoría de clientes](post_categorias_cliente_alta.md)
 - [Editar una categoría de clientes](put_categorias_cliente_editar.md)
+- [Obtener etiquetas de clientes](get_clientes_etiquetas_lista.md)
+- [Cargar una etiqueta de clientes](post_clientes_etiquetas_alta.md)
+- [Editar una etiqueta de clientes](put_clientes_etiquetas_editar.md)
 
 ### Proveedores
 

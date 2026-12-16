@@ -59,8 +59,9 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
         "descuento",
         "listas_precio",
         "observaciones",
-        "id_categoria",      
         "usuarios",
+        "id_categoria",
+        "etiquetas",
         "contactos",
         "domicilios_entrega"
     ],
@@ -87,7 +88,11 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
             "descuento": 0,
             "listas_precio": [0,2,3,4],
             "observaciones": "Abono hasta octubre 2018 $2805",
-            "id_categoria": "1",
+            "id_categoria": 2,
+            "etiquetas": [
+                {"id": 7, "nombre": "Mayorista", "vigente": true},
+                {"id": 12, "nombre": "Servicio técnico", "vigente": true}
+            ],
             "contactos": [
                 {
                     "id": 31,
@@ -115,7 +120,14 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/clientes?access_token=CBX_AT-Tc
 
 ### Aclaraciones:
 
-El valor 0 en el parámetro id_categoría indica inexistencia de relación
+`id_categoria` es la categoría del cliente (una sola, `0` si no tiene). Las
+etiquetas son independientes de la categoría.
+
+`etiquetas` es siempre un array de objetos `{id, nombre, vigente}`, ordenado por
+nombre, y vacío (`[]`) si el cliente no tiene etiquetas. `vigente` indica si la
+etiqueta sigue habilitada en el catálogo de etiquetas de clientes
+(`GET /api/v2/clientes/etiquetas`): un cliente puede conservar una etiqueta que
+después se deshabilitó.
 
 `contactos` es siempre un array de objetos `{id, nombre, telefono1, telefono2, email}`
 con los contactos vigentes del cliente, ordenado por `id`, y vacío (`[]`) si no

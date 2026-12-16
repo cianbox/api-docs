@@ -55,6 +55,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
         "precio_actualizado",
         "codigo_interno",
         "codigo_barras",
+        "codigo_ramatel",
         "costo",
         "stock_total",
         "stock_sucursal",
@@ -66,6 +67,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
         "oferta",
         "precios",
         "alicuota_iva",
+        "tributos",
         "ubicacion",
         "talle",
         "color",
@@ -81,6 +83,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
         "ancho",
         "profundidad",
         "peso",
+        "bultos",
         "componentes"
     ],
     "page": 1,
@@ -98,6 +101,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
             "precio_actualizado": "2018-05-20",
             "codigo_interno": "DVD-00001",
             "codigo_barras": "9876546543553",
+            "codigo_ramatel": "H-12345",
             "costo": 8.456,
             "stock_total": 50,
             "stock_sucursal": [
@@ -140,7 +144,11 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
                     "final": 0.5299,
                     "redondeo": 5,
                     "neto_calculado": 12.3967,
-                    "final_calculado": 15
+                    "final_calculado": 15,
+                    "iva": 0.092,
+                    "tributos": 0,
+                    "iva_calculado": 2.6033,
+                    "tributos_calculado": 0
                 },
                 {
                     "id_lista_precio": 1,
@@ -150,7 +158,11 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
                     "final": 0.5664,
                     "redondeo": 5,
                     "neto_calculado": 16.5289,
-                    "final_calculado": 20
+                    "final_calculado": 20,
+                    "iva": 0.0983,
+                    "tributos": 0,
+                    "iva_calculado": 3.4711,
+                    "tributos_calculado": 0
                 },
                 {
                     "id_lista_precio": 2,
@@ -160,10 +172,15 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
                     "final": 0.6066,
                     "redondeo": 5,
                     "neto_calculado": 16.5289,
-                    "final_calculado": 20
+                    "final_calculado": 20,
+                    "iva": 0.1053,
+                    "tributos": 0,
+                    "iva_calculado": 3.4711,
+                    "tributos_calculado": 0
                 }
             ],
             "alicuota_iva": 1.21,
+            "tributos": [],
             "ubicacion": "",
             "talle": "",
             "color": "",
@@ -192,7 +209,25 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-T
             "alto": 100,
             "ancho": 120,
             "profundidad": 45,
-            "peso": 1.75
+            "peso": 1.75,
+            "bultos": [
+                {
+                    "numero_bulto": 1,
+                    "alto": 20,
+                    "ancho": 30,
+                    "profundidad": 15,
+                    "peso": 2.5,
+                    "exclusivo_variante": false
+                },
+                {
+                    "numero_bulto": 2,
+                    "alto": 10,
+                    "ancho": 10,
+                    "profundidad": 10,
+                    "peso": 0.8,
+                    "exclusivo_variante": false
+                }
+            ]
         }
     ]
 }
@@ -220,3 +255,32 @@ necesaria para formar una unidad del combo y su nombre.
     ]
 }
 ```
+
+### Tributos por producto (impuestos internos):
+
+- `tributos`: tributos que forman el precio final del producto, por ejemplo
+  `[{"id": 1, "nombre": "Impuestos internos", "alicuota": 35}]` (alícuota en
+  porcentaje sobre el neto). Es una lista vacía si el producto no tiene tributos.
+- En cada elemento de `precios`: `neto + iva + tributos = final` y
+  `neto_calculado + iva_calculado + tributos_calculado = final_calculado`.
+  Sin tributos, `tributos` y `tributos_calculado` valen 0 y se mantiene
+  `neto × alicuota_iva = final`.
+- `neto` y `neto_calculado` son la base sin IVA ni tributos: es el valor a enviar
+  como `neto_uni` en [Crear un pedido](post_pedidos_alta.md) y
+  [Crear una venta](post_ventas_alta.md).
+
+### Bultos:
+
+`bultos` informa los bultos de empaque vigentes del producto, ordenados por
+`numero_bulto`, con sus medidas (`alto`, `ancho`, `profundidad`) y su `peso`.
+`exclusivo_variante` vale `true` cuando el bulto es exclusivo de esa variante y no
+se actualiza al editar los bultos del producto padre. Es una lista vacía si el
+producto no tiene bultos cargados. Los campos `alto`, `ancho`,
+`profundidad` y `peso` del nivel principal se siguen informando.
+
+### Código RAMATEL:
+
+`codigo_ramatel` es un texto opcional del producto (hasta 64 caracteres). Se
+devuelve como cadena, vacía cuando no se informó. Puede solicitarse con
+`fields=id,codigo_ramatel`. No se valida contra padrones externos ni se envía a
+plataformas de venta.

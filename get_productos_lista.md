@@ -27,7 +27,24 @@ o
 |limit         |NO        |Límite de ítems por petición                  |
 |fields        |NO        |Cualquiera de los listados en **available_fields** separados por comas, valor predeterminado: todos los campos. ej. &fields=id,updated,producto|
 |order         |NO        |Ordena el listado, acepta los valores: create-date-asc, create-date-desc, modified-date-asc, modified-date-desc, id-asc, id-desc|
+|updated_since |NO        |Devuelve los productos cuyo `updated` es posterior a la fecha indicada, con el formato `AAAA-MM-DD HH:MM:SS` y la hora de Argentina. Ver [Lecturas incrementales](#lecturas-incrementales). ej. &updated_since=2026-12-18 09:00:00|
+|incluir_stock |NO        |Con `1` y `updated_since`, suma los productos cuyo stock o reserva en alguna sucursal cambió después de esa fecha. Sin este parámetro, `updated_since` no considera los cambios de stock.|
 
+
+### Lecturas incrementales
+
+`updated_since` compara contra `updated`, que cambia al editar la ficha del producto o su precio base. No cambia con los movimientos de stock y de reservas, ni con algunos cambios de precio, por ejemplo en una lista de precios puntual o los recalculados por costo o cotización. Para recibir también los cambios de stock y de reservas en la misma consulta, agregá `incluir_stock=1`:
+
+```bash
+curl -X GET 'https://cianbox.org/micuenta/api/v2/productos?access_token=CBX_AT-TcIHdWOvdpIMNsXG...&updated_since=2026-12-18%2009:00:00&incluir_stock=1&fields=id,updated,stock_sucursal'
+```
+
+- Con `incluir_stock=1`, `updated_since` tiene que tener el formato `AAAA-MM-DD` o `AAAA-MM-DD HH:MM:SS`. Si no, la API responde con error.
+- El resultado incluye los combos cuyo stock se recalculó por un cambio de sus componentes.
+- Como cursor, usá la hora de Argentina de tu propio reloj al empezar la lectura anterior, menos un margen (por ejemplo, 5 minutos), y procesá los resultados por ID para descartar repetidos. No uses como cursor el mayor `updated` recibido: algunos procesos lo graban con otro reloj y podrías saltearte cambios.
+- Un recálculo general del stock de la cuenta hace que todos los productos aparezcan como modificados.
+- No informa los productos dados de baja ni las sucursales que dejan de tener stock registrado. Para detectarlos, hacé periódicamente una lectura completa sin `updated_since`.
+- Los webhooks `productos` siguen siendo la vía principal para enterarse de un cambio. Esta consulta sirve para recuperar cambios después de un corte.
 
 ### Ejemplo:
 ```bash

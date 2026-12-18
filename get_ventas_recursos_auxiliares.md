@@ -31,6 +31,21 @@ Todos los endpoints de esta guía utilizan el mismo `access_token` del resto de 
 curl 'https://cianbox.org/micuenta/api/v2/ventas/puntos_venta?access_token=CBX_AT-TcIHdWOvdpIMNsXG...&id_cliente=257'
 ```
 
+Por defecto, `puntos_venta` devuelve los talonarios de facturas y excluye los de notas de crédito y de débito. Para obtener esos talonarios, agregá uno de estos parámetros:
+
+|Parámetro|Descripción|
+|---|---|
+|`nota_credito=1`|Devuelve sólo los talonarios de notas de crédito.|
+|`nota_debito=1`|Devuelve los talonarios de facturas y de notas de débito.|
+|`id_venta_a`|ID de la venta que se va a ajustar. Junto con `nota_credito=1` o `nota_debito=1`, devuelve sólo los talonarios con la misma fiscalidad y el mismo contribuyente que esa venta.|
+
+#### Talonarios de nota de crédito para una factura
+```bash
+curl 'https://cianbox.org/micuenta/api/v2/ventas/puntos_venta?access_token=CBX_AT-TcIHdWOvdpIMNsXG...&nota_credito=1&id_venta_a=990305'
+```
+
+El `id` de cada talonario devuelto es el `id_punto_venta` que se envía en `POST /api/v2/ventas/alta`. Una nota de crédito usa su propio talonario, distinto del de la factura.
+
 #### Puntos de venta de cobro
 ```bash
 curl 'https://cianbox.org/micuenta/api/v2/ventas/puntos_venta_cobro?access_token=CBX_AT-TcIHdWOvdpIMNsXG...&id_punto_venta_venta=1'

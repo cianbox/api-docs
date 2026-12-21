@@ -127,12 +127,67 @@ Se usa con `forma_pago = "contado_mixto"`.
 }
 ```
 
+#### `comprobantes_asociados`
+
+Opcional. Se usa al emitir una nota de crédito o una nota de débito para informar los comprobantes que ajusta.
+
+```json
+{
+    "comprobantes_asociados": [990305]
+}
+```
+
+- Es un array de hasta 50 IDs de venta (`id` de `ventas/lista`), enteros positivos y sin repetir.
+- Si se omite, o se envía `null` o `[]`, el alta funciona igual que antes.
+- Sólo se admite si `id_punto_venta` es un talonario de nota de crédito o de nota de débito. Para elegir el
+  talonario podés usar `GET /api/v2/ventas/puntos_venta` con `nota_credito=1` o `nota_debito=1` e `id_venta_a`.
+  Con `nota_debito=1` ese listado también devuelve talonarios de factura, que no aceptan `comprobantes_asociados`.
+  Elegí un talonario cuya letra coincida con la del comprobante de origen: el listado no filtra por letra.
+- Si el talonario es de nota de crédito o de débito electrónica, `comprobantes_asociados` es obligatorio. Las notas
+  no electrónicas (por ejemplo, NC X) pueden emitirse sin comprobantes asociados.
+- Cada comprobante asociado debe:
+  - existir, estar vigente y no estar anulado;
+  - ser del mismo cliente que la nota (`id_cliente`);
+  - tener la misma letra, la misma fiscalidad y el mismo contribuyente que el talonario de la nota;
+  - si el talonario es electrónico, ser electrónico y tener CAE;
+  - para una nota de crédito, no ser otra nota de crédito; para una nota de débito, no ser un tique.
+- En una nota de crédito, el total no puede superar el saldo no acreditado de los comprobantes asociados: la suma
+  de sus totales menos las notas de crédito vigentes que ya los tienen asociados. Si alguno está en otra moneda,
+  se convierte con la cotización actual de su moneda, el mismo criterio que usa la imputación en cuenta corriente.
+- `productos[].id_detalle_venta_origen` sólo se admite con un único comprobante asociado y debe pertenecer a ese
+  comprobante.
+- Limitaciones:
+  - `productos[].id_detalle_venta_origen` no se admite con varios comprobantes asociados. En ese caso, emití una
+    nota por comprobante.
+  - Si una nota de crédito previa asocia varias facturas, se descuenta completa del saldo de cada pedido que incluya
+    alguna de ellas, aunque no se envíen todas. Por eso el control puede rechazar una nota que el saldo real admitiría.
+
+|Código de error|Motivo|
+|---|---|
+|`invalid_associated_documents`|El campo no es un array, tiene más de 50 IDs, un ID que no es un entero positivo o IDs repetidos.|
+|`associated_documents_required`|El talonario es de nota de crédito o de débito electrónica y no se envió `comprobantes_asociados`.|
+|`associated_documents_not_allowed`|`id_punto_venta` no es un talonario de nota de crédito ni de nota de débito.|
+|`associated_document_not_found`|El comprobante asociado no existe.|
+|`associated_document_not_active`|El comprobante asociado no está vigente o está anulado.|
+|`associated_document_client_mismatch`|El comprobante asociado es de otro cliente.|
+|`associated_document_invalid_type`|El comprobante no admite ese tipo de nota (NC sobre NC o ND sobre tique).|
+|`associated_document_taxpayer_mismatch`|El comprobante asociado es de otro contribuyente que el talonario.|
+|`associated_document_letter_mismatch`|El comprobante asociado tiene otra letra que el talonario.|
+|`associated_document_fiscal_mismatch`|El comprobante asociado tiene otra fiscalidad que el talonario.|
+|`associated_document_not_electronic`|El talonario es electrónico y el comprobante asociado no.|
+|`associated_document_without_cae`|El talonario es electrónico y el comprobante asociado todavía no tiene CAE.|
+|`associated_documents_balance_exceeded`|El total de la nota de crédito supera el saldo no acreditado de los comprobantes asociados.|
+|`multiple_associated_documents_with_origin_detail`|Se informó `productos[].id_detalle_venta_origen` con más de un comprobante asociado.|
+|`associated_document_detail_mismatch`|Algún `productos[].id_detalle_venta_origen` no pertenece al comprobante asociado.|
+
 ### Reglas importantes:
 
 - `id_punto_venta` es obligatorio y siempre se numera automáticamente.
 - Para emitir una nota de crédito, `tipo_nc` es obligatorio: `1` (devolución), `2` (descuento) o `3` (merma).
   Puede enviarse como número entero o string; también se aceptan `"devolucion"`, `"descuento"` y `"merma"`. Las
   ventas normales no requieren este campo.
+- Para emitir una nota de crédito o de débito electrónica, `comprobantes_asociados` es obligatorio. Ver el bloque
+  `comprobantes_asociados`.
 - `neto_uni` es el precio unitario sin IVA ni tributos por producto (el `neto` de `productos/lista`), con o sin
   precio único. Con precio único el sistema arma el precio final (neto + IVA + tributos) y lo respeta también en
   talonarios no fiscales; sin precio único, en talonarios no fiscales el renglón no lleva IVA ni tributos.
@@ -440,6 +495,23 @@ Si la respuesta incluye `body.id_venta`, reenviar el alta puede crear otra venta
             }
         ]
     }
+}
+```
+
+#### 10. Nota de crédito electrónica con comprobante asociado
+```json
+{
+    "fecha": "2026-12-18",
+    "origen": { "tipo": "directa" },
+    "id_cliente": 256,
+    "forma_pago": "cuenta_corriente",
+    "id_punto_venta": 12,
+    "tipo_nc": 1,
+    "comprobantes_asociados": [990305],
+    "productos": [
+        { "id": 95, "cantidad": 1, "neto_uni": 16211, "alicuota": 21 }
+    ],
+    "percepciones": []
 }
 ```
 

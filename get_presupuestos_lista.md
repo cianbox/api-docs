@@ -41,7 +41,8 @@ Un presupuesto tiene dos datos distintos:
   (ver [estados de presupuestos](get_presupuestos_estados_lista.md)), por ejemplo Pendiente, Confirmado o
   Cancelado. Se cambia con [editar-estado](put_presupuestos_editar_estado.md). Convertir el presupuesto o anular
   el comprobante generado no lo modifica. `id_estado` `0` indica que el presupuesto no tiene un estado del
-  catálogo: en presupuestos antiguos `estado` puede conservar un texto histórico (por ejemplo "Remitido").
+  catálogo: en presupuestos antiguos `estado` puede conservar un texto histórico que ya no está en el catálogo
+  (por ejemplo, un estado renombrado o eliminado).
 * **Conversión** (`conversion`): la calcula Cianbox a partir de los comprobantes generados y no se edita.
   `vendido` si tiene una venta (`id_venta`), `remitido` si tiene un remito (`id_remito_venta`) y no una venta,
   `pedido` si tiene un pedido (`id_pedido`) y ninguno de los anteriores, y `sin_convertir` si no tiene ninguno.

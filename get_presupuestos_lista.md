@@ -23,7 +23,8 @@ o
 |id_cliente    |NO        |Cliente, uno o varios                         |
 |vigente       |NO        |`true` solo los vigentes, `false` solo los eliminados. Si se omite, trae ambos|
 |updated_since |NO        |Solo los modificados después de esa fecha. Formatos aceptados: AAAA-MM-DD o AAAA-MM-DD HH:MM:SS|
-|referencia    |NO        |Solo los presupuestos con esa `referencia` exacta (la del alta)|
+|referencia    |NO        |Solo los presupuestos con esa `referencia` exacta (el texto visible del presupuesto)|
+|referencia_externa|NO    |Solo los presupuestos con esa referencia externa (la del alta por API). Varias separadas por coma; si una contiene comas, usá `referencia_externa[]=...`|
 |page          |NO        |Página solicitada                             |
 |limit         |NO        |Límite de ítems por petición (máximo 200)     |
 |fields        |NO        |Campos de **available_fields**, separados por comas. Si se omite, se devuelven todos. Ej. `&fields=id,numero,estado,conversion`|
@@ -58,6 +59,8 @@ Un presupuesto tiene dos datos distintos:
   presupuesto (`id_moneda`, con su `cotizacion`).
 * `alicuota` de cada detalle es el factor de IVA (1.21 para 21 %), como en pedidos.
 * `texto_principal` y `texto_secundario` son HTML.
+* `referencia_externa`: identificador del presupuesto en el sistema del integrador, tal como se envió en el
+  [alta](post_presupuestos_alta.md). Vacío en los presupuestos cargados desde Cianbox.
 * `updated` es la fecha de la última modificación del presupuesto. Cambiar solo los ítems sin cambiar la
   cabecera no la modifica.
 * Los presupuestos eliminados (`vigente: false`) se devuelven sin detalles.
@@ -82,7 +85,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/presupuestos?conversion=sin_con
         "id_moneda", "cotizacion", "id_forma_pago", "id_estado", "estado", "conversion", "id_pedido",
         "id_remito_venta", "id_venta", "plazo_vencimiento", "fecha_vencimiento", "factibilidad",
         "observaciones", "texto_principal", "texto_secundario", "condicion_pago", "plazo_entrega",
-        "referencia", "orden_compra", "detalles", "vigente"
+        "referencia", "referencia_externa", "orden_compra", "detalles", "vigente"
     ],
     "page": 1,
     "total_pages": 1,
@@ -121,6 +124,7 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/presupuestos?conversion=sin_con
             "condicion_pago": "Contado",
             "plazo_entrega": "",
             "referencia": "REF-API-1",
+            "referencia_externa": "WEB-1234",
             "orden_compra": "",
             "detalles": [
                 {

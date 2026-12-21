@@ -15,6 +15,7 @@ Con el método GET devuelve un ejemplo del cuerpo (`request_example`).
 ```json
 {
     "fecha": "2026-12-15",
+    "referencia_externa": "WEB-1234",
     "id_cliente": 45,
     "id_contacto": 0,
     "id_sucursal": 1,
@@ -64,6 +65,7 @@ Con el método GET devuelve un ejemplo del cuerpo (`request_example`).
 |-----------------|----------|------------|
 |id_cliente       |SI (*)    |Cliente vigente. Junto con `id_contacto`, el contacto tiene que ser de ese cliente|
 |id_contacto      |SI (*)    |Contacto vigente. Sin `id_cliente`, el presupuesto se hace al contacto (prospecto)|
+|referencia_externa|NO       |Identificador del presupuesto en tu sistema, hasta 256 caracteres, sin saltos de línea ni `<` `>`. Si ya existe un presupuesto vigente con esa referencia, se devuelve ese y no se carga otro (ver Reintentos)|
 |fecha            |NO        |AAAA-MM-DD. Por defecto, hoy|
 |id_sucursal      |NO        |Por defecto, la sucursal del usuario del token|
 |id_punto_venta   |NO        |Talonario de presupuestos de la sucursal (o de todas). Por defecto, el primero habilitado|
@@ -100,7 +102,7 @@ orden recibido, sin unificar productos repetidos.
 ### Ejemplo:
 ```bash
 curl -X POST -H "Content-Type: application/json" \
--d '{"id_cliente":1300,"plazo_vencimiento":15,"referencia":"Cotización web #1234","productos":[ \
+-d '{"id_cliente":1300,"referencia_externa":"WEB-1234","plazo_vencimiento":15,"referencia":"Cotización web #1234","productos":[ \
 {"id":1791,"cantidad":1,"alicuota":21,"neto_uni":350}, \
 {"id":0,"detalle":"Instalación","cantidad":1,"alicuota":21,"neto_uni":120}]}' \
 'https://cianbox.org/micuenta/api/v2/presupuestos/alta?access_token=CBX_AT-TcIHdWOvdpIMNsXG...'
@@ -120,7 +122,9 @@ curl -X POST -H "Content-Type: application/json" \
         "id": 321,
         "numero": "0001-00000304",
         "id_estado": 1,
-        "estado": "Pendiente"
+        "estado": "Pendiente",
+        "referencia_externa": "WEB-1234",
+        "existente": false
     }
 }
 ```
@@ -132,11 +136,18 @@ curl -X POST -H "Content-Type: application/json" \
 |numero        |Punto de venta y número del presupuesto|
 |id_estado     |Estado comercial con el que quedó|
 |estado        |Nombre del estado comercial|
-|warning       |Solo si se pidió `id_estado` y no se pudo aplicar: el presupuesto se cargó igual, con el estado que informa `id_estado`. Cambialo con [editar-estado](put_presupuestos_editar_estado.md); no repitas el alta|
+|referencia_externa|La referencia externa del presupuesto (vacía si no se envió)|
+|existente     |`true` si ya había un presupuesto vigente con esa `referencia_externa` y se devolvió ese sin cargar otro; `false` si se cargó uno nuevo|
+|warning       |Solo si el presupuesto se cargó pero no se pudo aplicar el `id_estado` pedido o guardar la `referencia_externa`. El presupuesto existe: no repitas el alta. El estado se cambia con [editar-estado](put_presupuestos_editar_estado.md)|
 
 ### Reintentos
 
-Si la petición se corta o la respuesta es un error que dice que no se recibió la respuesta del proceso, el
-presupuesto pudo haberse cargado igual. Antes de reintentar, buscalo con
-[presupuestos/lista](get_presupuestos_lista.md), por ejemplo enviando una `referencia` única en el alta y
-filtrando la lista con `referencia`, para no duplicarlo.
+Enviá una `referencia_externa` única por presupuesto (por ejemplo, el id del pedido en tu sistema). Si la
+petición se corta o la respuesta es un error que dice que no se recibió la respuesta del proceso, el presupuesto
+pudo haberse cargado igual: reintentá con la misma `referencia_externa`. Si el presupuesto ya existe y está
+vigente, la respuesta es `ok` con ese presupuesto y `existente: true`, sin cargar otro. También podés buscarlo
+con [presupuestos/lista](get_presupuestos_lista.md) y el filtro `referencia_externa`.
+
+Las altas simultáneas con la misma `referencia_externa` se atienden de a una. Si la anterior tarda más de 20
+segundos, la respuesta es un error que pide consultar la lista antes de reintentar. Un presupuesto eliminado no
+cuenta: con su referencia se carga uno nuevo. Sin `referencia_externa` no hay control de duplicados.

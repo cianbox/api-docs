@@ -53,6 +53,18 @@ Bienvenido a la documentación de la API de Cianbox.
 - [Obtener proveedores](get_proveedores_lista.md)
 - [Cargar un proveedor](post_proveedores_alta.md)
 
+### Presupuestos
+
+- [Obtener presupuestos](get_presupuestos_lista.md)
+- [Crear un presupuesto](post_presupuestos_alta.md)
+- [Editar el estado de un presupuesto](put_presupuestos_editar_estado.md)
+- [Editar las observaciones de un presupuesto](put_presupuestos_editar_observaciones.md)
+- [Dar de baja un presupuesto](delete_presupuestos_eliminar.md)
+- [Obtener estados de presupuestos](get_presupuestos_estados_lista.md)
+- [Cargar un estado de presupuestos](post_presupuestos_estados_alta.md)
+- [Renombrar un estado de presupuestos](put_presupuestos_estados_editar.md)
+- [Dar de baja un estado de presupuestos](delete_presupuestos_estados_eliminar.md)
+
 ### Pedidos y órdenes
 
 - [Obtener pedidos](get_pedidos_lista.md)

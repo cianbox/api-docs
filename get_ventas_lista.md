@@ -31,7 +31,7 @@ o
 |anulado      |NO        |Filtrar por las ventas anuladas / no anuladas (`true` o `false`) |
 |limit        |NO        |Límite de ítems por petición, hasta 200       |
 |page         |NO        |Página solicitada|
-|fields       |NO        |Campos de **available_fields** separados por comas. Si se omite, se devuelven los campos habituales de la venta; `remitos` y `comprobantes_asociados` requieren selección explícita. Ej.: `fields=id,remitos`. |
+|fields       |NO        |Campos de **available_fields** separados por comas. Si se omite, se devuelven los campos habituales de la venta; `remitos`, `comprobantes_asociados` y `percepciones` requieren selección explícita. Ej.: `fields=id,remitos`. |
 |order        |NO        |Ordena el listado, acepta los valores: create-date-asc, create-date-desc, id-asc, id-desc |
 
 Si se informa un alias de fecha y también su nombre canónico, prevalece el nombre
@@ -108,6 +108,54 @@ Respuesta parcial con varios remitos, numeración incompleta y una venta sin rem
     ]
 }
 ```
+
+### Datos para emitir una nota de crédito
+
+Cada elemento de `detalles` incluye los datos con los que `POST /ventas/alta`
+recompone el renglón:
+
+| Propiedad | Tipo | Descripción |
+| --- | --- | --- |
+| `neto_uni` | Texto | Precio unitario sin IVA ni tributos por producto, con 6 decimales. Es el mismo criterio que `productos[].neto_uni` en el alta |
+| `descuento` | Texto | Porcentaje de descuento (negativo) o recargo del renglón. Es informativo: `neto_uni` ya lo tiene aplicado |
+
+El campo `percepciones` se incluye únicamente cuando se pide en `fields`.
+Contiene las percepciones vigentes de la venta con el formato que recibe el alta,
+o `[]` si no tiene:
+
+```json
+{
+    "percepciones": [
+        {
+            "id_tipo_percepcion": 1,
+            "id_regimen": 0,
+            "id_impuesto": 2,
+            "base_imponible": "2000.0000",
+            "monto": "60.5500",
+            "alicuota": "3.0275"
+        }
+    ]
+}
+```
+
+Para acreditar una factura completa, consultala con
+`fields=id,total,descuento,detalles,percepciones` y enviá en el alta:
+
+- un producto por cada renglón con `id_detalle_combo = 0`, con `id` (el
+  `id_producto` del renglón), `detalle`, `cantidad`, `neto_uni`, `alicuota`,
+  `precio_unico`, `descuento` e `id_detalle_venta_origen` (el `id` del renglón);
+- `percepciones`, tal como se recibió.
+
+Los impuestos internos calculados por producto no se informan en `percepciones`:
+el alta los vuelve a calcular con la configuración vigente. En los renglones con
+precio único de comprobantes que no discriminan impuestos, `neto_uni` también se
+obtiene con la configuración vigente de esos tributos.
+
+Una venta con promociones aplicadas sólo admite una nota de crédito total, con
+todos sus renglones y el mismo `descuento`, incluidos los que no son productos,
+como «Descuento sobre la venta». Si además la venta tiene un descuento o recargo
+global (campo `descuento` de la venta distinto de cero), la nota de crédito debe
+emitirse desde Cianbox.
 
 ### Comprobantes asociados
 
@@ -265,7 +313,8 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-...'
         "ids_pedidos",
         "ids_remitos",
         "remitos",
-        "comprobantes_asociados"
+        "comprobantes_asociados",
+        "percepciones"
     ],
     "body": [
         {
@@ -298,11 +347,14 @@ curl -X GET 'https://cianbox.org/micuenta/api/v2/ventas?access_token=CBX_AT-...'
                 {
                     "id": 1,
                     "id_producto": "34",
+                    "id_detalle_combo": "0",
                     "detalle": " CUENTOS PARA DORMIR VOLUMEN 1",
                     "cantidad": "1.0000",
                     "alicuota": "1.2100",
                     "total": "6599.0000",
-                    "precio_unico": "1"
+                    "precio_unico": "1",
+                    "neto_uni": "5453.719008",
+                    "descuento": "0.0000"
                 }
             ],
             "id_forma_entrega": "8",

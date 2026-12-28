@@ -127,6 +127,39 @@ Se usa con `forma_pago = "contado_mixto"`.
 }
 ```
 
+#### `id_sucursal`, `id_caja` e `id_sucursal_stock`
+
+Opcionales. Son enteros y van en el primer nivel del payload.
+
+|Campo|Uso|Si se omite|
+|---|---|---|
+|`id_sucursal`|Sucursal en la que se registra la venta o la nota|Se usa la sucursal del usuario de la API|
+|`id_caja`|Caja en la que se registra la operación|Se usa la caja del usuario de la API|
+|`id_sucursal_stock`|Sucursal en la que se mueve el stock, si es distinta de la de la venta|Se usa la sucursal de la venta. En ventas de Mercado Libre, la sucursal de la reserva, si tiene una|
+
+- Si el talonario (`id_punto_venta`) está asignado a una sucursal, tiene que ser la misma de la venta.
+- La caja tiene que pertenecer a la sucursal de la venta. Si enviás un `id_sucursal` distinto del que tiene el usuario
+  de la API, enviá también el `id_caja` correspondiente.
+- `id_sucursal_stock` sólo cambia dónde se mueve el stock. No modifica la sucursal, el talonario ni la caja.
+- Con `origen.tipo = "pedido"`, la sucursal del pedido no se toma automáticamente. Si es otra, enviá `id_sucursal`.
+
+##### Stock en las notas de crédito
+
+- Con `tipo_nc = 1` (devolución) y `entrega.id_pv_remito = 0`, el stock reingresa en `id_sucursal_stock` o, si se omite,
+  en la sucursal de la nota. **No se toma automáticamente la sucursal de la factura asociada**: si la venta salió de otra
+  sucursal, informala en `id_sucursal_stock`.
+- Con `entrega.id_pv_remito = "no_stock"`, la nota no mueve stock.
+- Con `tipo_nc = 2` (descuento) o `3` (merma), el stock no cambia.
+
+```json
+{
+    "tipo_nc": 1,
+    "comprobantes_asociados": [990305],
+    "id_sucursal_stock": 2,
+    "entrega": { "id_pv_remito": 0 }
+}
+```
+
 #### `comprobantes_asociados`
 
 Opcional. Se usa al emitir una nota de crédito o una nota de débito para informar los comprobantes que ajusta.
@@ -204,6 +237,9 @@ Opcional. Se usa al emitir una nota de crédito o una nota de débito para infor
 - `entrega.id_pv_remito > 0` usa un talonario real de remito.
 - `entrega.id_pv_remito = "pendiente"` no genera remito y no mueve stock.
 - `entrega.id_pv_remito = "no_stock"` no genera remito y no mueve stock.
+- La sucursal de la venta y la del stock se definen con `id_sucursal` e `id_sucursal_stock`. Ver el bloque
+  `id_sucursal`, `id_caja` e `id_sucursal_stock`, que también explica en qué sucursal reingresa el stock de una nota de
+  crédito.
 - En `contado_mixto`, `cobro.id_punto_venta` debe ser un talonario de cobros/recibos y debe coincidir en fiscalidad con la venta.
 - La suma de `efectivo + tarjetas + depositos + retenciones + valores` debe ser igual al total final de la venta.
 - `cobro.depositos[]` usa el shape (`id_cuenta`, `fecha`, `numero`, `monto`) y cubre tanto depósitos como transferencias bancarias.

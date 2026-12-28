@@ -189,6 +189,8 @@ Opcional. Se usa al emitir una nota de crédito o una nota de débito para infor
   se convierte con la cotización actual de su moneda, el mismo criterio que usa la imputación en cuenta corriente.
 - `productos[].id_detalle_venta_origen` sólo se admite con un único comprobante asociado y debe pertenecer a ese
   comprobante.
+- Para acreditar una factura completa, tomá los renglones y las `percepciones` de `GET /api/v2/ventas`. Ver
+  [Datos para emitir una nota de crédito](get_ventas_lista.md#datos-para-emitir-una-nota-de-crédito).
 - Limitaciones:
   - `productos[].id_detalle_venta_origen` no se admite con varios comprobantes asociados. En ese caso, emití una
     nota por comprobante.
